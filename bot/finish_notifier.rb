@@ -2,6 +2,7 @@ require 'cinch'
 require 'json'
 
 require File.expand_path('../finish_message_generation', __FILE__)
+require File.expand_path('../../lib/finish_notification_router', __FILE__)
 
 ##
 # Sends messages to tell people when their jobs have finished.
@@ -36,6 +37,10 @@ require File.expand_path('../finish_message_generation', __FILE__)
 #
 # Every CYCLE seconds, CompletionNotifier pops each document out of the list,
 # analyzes it, and builds up a set of messages to send.
+#
+# The Discord and Telegram bots read the same list, so documents are first
+# sorted by platform (see FinishNotificationRouter) and this notifier only
+# announces jobs that were started from IRC.
 class FinishNotifier
   include Cinch::Plugin
   include FinishMessageGeneration
@@ -56,14 +61,7 @@ class FinishNotifier
   private
 
   def get_latest_completions(redis)
-    infos = []
-
-    loop do
-      data = redis.lpop('finish_notifications')
-      break unless data
-
-      infos << JSON.parse(data)
-    end
+    infos = FinishNotificationRouter.drain(redis, 'irc')
 
     generate_messages(infos)
   end
