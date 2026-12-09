@@ -223,7 +223,7 @@ class Brain
   def whereis(m, job)
     pipeline = PipelineInfo.new(job.redis).from_pipeline_id(job.pipeline_id)
 
-    if pipeline.nickname.nil?
+    if pipeline.nil? || pipeline.nickname.nil?
       reply m, %Q{Job #{job.ident} is not on a pipeline.}
     else
       reply m, %Q{Job #{job.ident} is on pipeline "#{pipeline.nickname}" (#{pipeline.id}).}

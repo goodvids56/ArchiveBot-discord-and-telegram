@@ -1,0 +1,20 @@
+# Gems for the Discord and Telegram front-ends.
+#
+# These bots run on a modern Ruby (>= 3.2) and are kept separate from the
+# top-level Gemfile, which pins much older gems for the IRC bot and the
+# dashboard.
+source 'https://rubygems.org'
+
+ruby '>= 3.2'
+
+gem 'addressable', '~> 2.8'
+gem 'discordrb', '~> 3.8'
+# ArchiveBot's Job and Brain classes use the block form of Redis#pipelined and
+# Redis#multi without a block argument; that was deprecated in redis-rb 4.6.
+gem 'redis', '>= 4.0', '< 4.6'
+gem 'trollop', '~> 2.9'
+gem 'uuidtools', '~> 2.2'
+
+group :test do
+  gem 'rspec', '~> 3.13'
+end
